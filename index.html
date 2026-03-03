@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monthly Habit Tracker | HabitFlow</title>
+    <meta name="description"
+        content="Track daily habits, monitor sleep, and get AI-powered insights to build better routines.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div class="app">
+        <!-- Sidebar Overlay (Mobile) -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <span class="brand-icon">🎯</span>
+                <h2>HabitFlow</h2>
+            </div>
+            <nav class="nav-menu">
+                <a class="nav-item active" data-page="dashboard" href="#">
+                    <span class="nav-icon">📊</span> Dashboard
+                </a>
+                <a class="nav-item" data-page="habits" href="#">
+                    <span class="nav-icon">✅</span> Habits
+                </a>
+                <a class="nav-item" data-page="calendar" href="#">
+                    <span class="nav-icon">📅</span> Calendar
+                </a>
+                <a class="nav-item" data-page="analytics" href="#">
+                    <span class="nav-icon">📈</span> Analytics
+                </a>
+                <a class="nav-item" data-page="insights" href="#">
+                    <span class="nav-icon">💡</span> AI Insights
+                </a>
+            </nav>
+            <div class="sidebar-bottom">
+                <button class="sidebar-btn" id="themeToggle" data-tooltip="Switch between light and dark mode">
+                    <span id="themeIcon">🌙</span>
+                    <span id="themeLabel">Dark Mode</span>
+                </button>
+                <button class="sidebar-btn" id="exportBtn" data-tooltip="Download all your data as a JSON backup">
+                    <span>💾</span> Export Data
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main">
+            <!-- Top Bar -->
+            <header class="topbar">
+                <button class="hamburger" id="hamburgerBtn" aria-label="Toggle menu">
+                    <span></span><span></span><span></span>
+                </button>
+                <span class="topbar-date" id="currentDate"></span>
+            </header>
+
+            <div class="content">
+                <!-- ========== DASHBOARD ========== -->
+                <section class="page active" id="page-dashboard">
+                    <div class="page-header">
+                        <h1>Dashboard</h1>
+                        <p class="page-sub">Your habit overview at a glance</p>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-card" data-tooltip="Total number of habits you're tracking">
+                            <div class="stat-icon si-total">📋</div>
+                            <div class="stat-value" id="statTotal">0</div>
+                            <div class="stat-label">Total Habits</div>
+                        </div>
+                        <div class="stat-card" data-tooltip="Percentage of habits completed today">
+                            <div class="stat-icon si-done">✅</div>
+                            <div class="stat-value" id="statCompletion">0%</div>
+                            <div class="stat-label">Today's Completion</div>
+                        </div>
+                        <div class="stat-card" data-tooltip="Consecutive days with all habits completed">
+                            <div class="stat-icon si-streak">🔥</div>
+                            <div class="stat-value" id="statStreak">0</div>
+                            <div class="stat-label">Current Streak</div>
+                        </div>
+                        <div class="stat-card" data-tooltip="Percentage of days you maintained your sleep habit">
+                            <div class="stat-icon si-sleep">🌙</div>
+                            <div class="stat-value" id="statSleep">0%</div>
+                            <div class="stat-label">Sleep Consistency</div>
+                        </div>
+                    </div>
+
+                    <div class="dash-grid">
+                        <!-- Progress Ring -->
+                        <div class="card progress-card" data-tooltip="Today's total habit completion percentage">
+                            <h3>Today's Progress</h3>
+                            <div class="ring-wrap">
+                                <svg class="ring-svg" viewBox="0 0 120 120">
+                                    <circle class="ring-bg" cx="60" cy="60" r="52" />
+                                    <circle class="ring-fill" id="ringFill" cx="60" cy="60" r="52" />
+                                </svg>
+                                <div class="ring-text" id="ringText">0%</div>
+                            </div>
+                        </div>
+                        <!-- Quote -->
+                        <div class="card quote-card" data-tooltip="A daily motivational quote to keep you inspired">
+                            <h3>💡 Daily Motivation</h3>
+                            <blockquote id="quoteText">Loading...</blockquote>
+                            <cite id="quoteAuthor"></cite>
+                        </div>
+                    </div>
+
+                    <!-- Weekly Summary -->
+                    <div class="card" data-tooltip="Your habit completion for each day this week">
+                        <h3>📅 Weekly Progress</h3>
+                        <div class="weekly-bars" id="weeklyBars"></div>
+                    </div>
+                </section>
+
+                <!-- ========== HABITS ========== -->
+                <section class="page" id="page-habits">
+                    <div class="page-header">
+                        <h1>Habits</h1>
+                        <button class="btn btn-primary" id="addHabitBtn" data-tooltip="Create a new habit to track">+
+                            Add Habit</button>
+                    </div>
+                    <div class="habits-grid" id="habitsGrid"></div>
+                    <div class="empty-state" id="habitsEmpty">
+                        <div class="empty-icon">📝</div>
+                        <h3>No habits yet</h3>
+                        <p>Start by adding your first habit!</p>
+                    </div>
+                </section>
+
+                <!-- ========== CALENDAR ========== -->
+                <section class="page" id="page-calendar">
+                    <div class="page-header">
+                        <h1>Calendar</h1>
+                        <div class="month-nav">
+                            <button class="btn btn-icon" id="prevMonth">◀</button>
+                            <span id="calMonth">March 2026</span>
+                            <button class="btn btn-icon" id="nextMonth">▶</button>
+                        </div>
+                    </div>
+                    <div class="cal-wrapper" id="calendarGrid"></div>
+                    <div class="heatmap-legend">
+                        <span>Less</span>
+                        <div class="legend-cell" style="background:#ebedf0"></div>
+                        <div class="legend-cell" style="background:#9be9a8"></div>
+                        <div class="legend-cell" style="background:#40c463"></div>
+                        <div class="legend-cell" style="background:#30a14e"></div>
+                        <div class="legend-cell" style="background:#216e39"></div>
+                        <span>More</span>
+                    </div>
+                </section>
+
+                <!-- ========== ANALYTICS ========== -->
+                <section class="page" id="page-analytics">
+                    <div class="page-header">
+                        <h1>Analytics</h1>
+                        <p class="page-sub">Visual insights into your habits</p>
+                    </div>
+                    <div class="charts-grid">
+                        <div class="card chart-card">
+                            <h3>📊 Habit Completion</h3>
+                            <div class="chart-wrap"><canvas id="chartBar"></canvas></div>
+                        </div>
+                        <div class="card chart-card">
+                            <h3>📈 Daily Trend</h3>
+                            <div class="chart-wrap"><canvas id="chartLine"></canvas></div>
+                        </div>
+                        <div class="card chart-card">
+                            <h3>🥧 By Category</h3>
+                            <div class="chart-wrap"><canvas id="chartPie"></canvas></div>
+                        </div>
+                        <div class="card chart-card">
+                            <h3>😴 Sleep Trend</h3>
+                            <div class="chart-wrap"><canvas id="chartSleep"></canvas></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========== AI INSIGHTS ========== -->
+                <section class="page" id="page-insights">
+                    <div class="page-header">
+                        <h1>AI Insights</h1>
+                        <p class="page-sub">Smart analysis of your habits</p>
+                    </div>
+                    <div id="insightsBox" class="insights-box"></div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Habit Modal -->
+    <div class="modal-overlay" id="habitModal">
+        <div class="modal">
+            <div class="modal-head">
+                <h2 id="modalTitle">Add Habit</h2>
+                <button class="modal-x" id="modalClose">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="habitName">Habit Name</label>
+                    <input type="text" id="habitName" placeholder="e.g., Morning Run" maxlength="40">
+                </div>
+                <div class="form-group">
+                    <label for="habitCat">Category</label>
+                    <select id="habitCat">
+                        <option value="Study">📚 Study</option>
+                        <option value="Health">💚 Health</option>
+                        <option value="Fitness">💪 Fitness</option>
+                        <option value="Custom">⭐ Custom</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button class="btn btn-secondary" id="modalCancel">Cancel</button>
+                <button class="btn btn-primary" id="modalSave">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sleep Modal -->
+    <div class="modal-overlay" id="sleepModal">
+        <div class="modal">
+            <div class="modal-head">
+                <h2>Log Sleep</h2>
+                <button class="modal-x" id="sleepClose">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="text" id="sleepDate" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="sleepHours">Hours of Sleep</label>
+                    <input type="number" id="sleepHours" min="0" max="24" step="0.5" placeholder="7.5">
+                </div>
+                <div class="form-group toggle-group">
+                    <label>Slept well?</label>
+                    <label class="toggle">
+                        <input type="checkbox" id="sleepWell" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button class="btn btn-secondary" id="sleepCancel">Cancel</button>
+                <button class="btn btn-primary" id="sleepSave">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Note Modal -->
+    <div class="modal-overlay" id="noteModal">
+        <div class="modal">
+            <div class="modal-head">
+                <h2>📝 Daily Note</h2>
+                <button class="modal-x" id="noteClose">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="note-date" id="noteDate"></p>
+                <div class="form-group">
+                    <label for="noteText">Your thoughts for the day</label>
+                    <textarea id="noteText" rows="5"
+                        placeholder="What did you accomplish? How are you feeling?"></textarea>
+                </div>
+            </div>
+            <div class="modal-foot note-foot">
+                <button class="btn btn-danger-text" id="noteDelete">🗑️ Delete</button>
+                <div class="note-foot-right">
+                    <button class="btn btn-secondary" id="noteCancel">Cancel</button>
+                    <button class="btn btn-primary" id="noteSave">💾 Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tooltip (positioned by JS for calendar hover) -->
+    <div class="tooltip" id="tooltip"></div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Scripts -->
+    <script src="js/storage.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/habits.js"></script>
+    <script src="js/calendar.js"></script>
+    <script src="js/sleep.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/ai-insights.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
